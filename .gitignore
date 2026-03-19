@@ -1,0 +1,7 @@
+__pycache__/
+.pytest_cache/
+.coverage
+*.pyc
+skill_demand.db
+data/models/*.joblib
+data/models/training_summary.json

@@ -1,0 +1,10 @@
+[
+  {
+    "skill_id": "18792bd4-5207-4848-8bcb-5bbd8391fcee",
+    "period": "2025-Q1",
+    "estimated_value": 120.0,
+    "lower_confidence_interval": 108.0,
+    "upper_confidence_interval": 132.0,
+    "model_name": "prophet-simulated"
+  }
+]
