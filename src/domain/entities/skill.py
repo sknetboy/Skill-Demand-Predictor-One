@@ -26,7 +26,10 @@ class Skill:
         return (end - start) / start
 
     def is_emerging(self, threshold: float = 0.30) -> bool:
-        """Return True when recent quarter-over-quarter average growth exceeds the threshold."""
+        """Determines if the skill is currently trending upwards."""
+        if self.trend_signal == TrendSignal.EMERGING:
+            return True
+            
         periods = sorted(self.frequency_by_period)
         if len(periods) < 4:
             return False

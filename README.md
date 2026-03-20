@@ -1,49 +1,74 @@
-# Skill Demand Predictor
+# Skill Demand Predictor 🚀
 
-Sistema de predicción de demanda futura de habilidades laborales con arquitectura hexagonal, FastAPI, SQLAlchemy, NLP y forecasting reproducible.
+Sistema profesional de predicción de demanda de habilidades laborales basado en **Arquitectura Hexagonal**, Machine Learning y Procesamiento de Lenguaje Natural (NLP).
 
-## Arquitectura
+## 📋 Descripción
+Este proyecto analiza vacantes de empleo para extraer habilidades clave y predecir su demanda futura mediante modelos de series temporales. Utiliza tecnologías modernas para garantizar escalabilidad, seguridad y mantenibilidad.
 
-- **Domain**: entidades, value objects, puertos y excepciones.
-- **Application**: casos de uso orquestados por puertos y DTOs validados.
-- **Adapters outbound**: persistencia SQLAlchemy, NLP con matching híbrido, adapters ML intercambiables y exportación.
-- **Adapters inbound**: REST API FastAPI, scheduler APScheduler y dashboard Streamlit.
-- **Infrastructure**: settings, ORM, logging y contenedor DI.
+## 🏗️ Arquitectura
+El proyecto sigue los principios de **Arquitectura Hexagonal (Ports & Adapters)**:
+- **Domain**: Entidades de negocio, excepciones y puertos (interfaces).
+- **Application**: Casos de uso y lógica de orquestación.
+- **Adapters Inbound**: FastAPI (API REST), Streamlit (Dashboard).
+- **Adapters Outbound**: PostgreSQL (Persistencia), Redis (Caché), spaCy (NLP), Scikit-learn/Prophet (ML).
+- **Infrastructure**: Configuración global, Inyección de Dependencias (DI) y Seguridad.
 
-```text
-Client -> Inbound Adapters -> Application Use Cases -> Domain Ports <- Outbound Adapters <- Infrastructure
-```
+## 🚀 Tecnologías Principales
+- **Backend**: Python 3.11+, FastAPI, SQLAlchemy 2.0.
+- **Base de Datos**: PostgreSQL (Producción), SQLite (Desarrollo).
+- **ML/NLP**: spaCy, Scikit-learn, Facebook Prophet.
+- **Caché**: Redis.
+- **Migraciones**: Alembic.
+- **Frontend**: Streamlit.
 
-## Principios SOLID
+## ⚙️ Instalación y Configuración
 
-- **SRP**: servicios de preprocesamiento y evaluación separados de los casos de uso.
-- **OCP**: `di_container.py` registra modelos en un diccionario extensible.
-- **LSP**: los casos de uso consumen interfaces repositorio/ML/NLP, no implementaciones concretas.
-- **ISP**: puertos específicos para postings, skills, predictions, NLP y modelos.
-- **DIP**: `application/` depende de `domain/ports/` y el wiring se resuelve en infraestructura.
-
-## Setup rápido
-
+### 1. Clonar el repositorio
 ```bash
-make setup
-make test
-make run
-streamlit run src/adapters/inbound/dashboard/app.py
+git clone <url-del-repo>
+cd Skill-Demand-Predictor-One
 ```
 
-## Pipeline
-
+### 2. Configurar el Entorno Virtual
 ```bash
-make train
+python -m venv venv
+.\venv\Scripts\activate  # Windows
+source venv/bin/activate # Linux/Mac
+pip install -e .[dev]
 ```
 
-## Endpoints
+### 3. Configurar variables de entorno
+Crea un archivo `.env` basado en el siguiente ejemplo:
+```env
+DATABASE_NAME="skill_demand"
+DATABASE_USER="tu_usuario"
+DATABASE_PASSWORD="tu_password"
+DATABASE_HOST="localhost"
+DATABASE_PORT="5432"
+REDIS_HOST="localhost"
+SECRET_KEY="tu_clave_secreta"
+```
 
-- `POST /api/v1/postings/ingest`
-- `GET /api/v1/skills`
-- `GET /api/v1/skills/{id}/trend`
-- `POST /api/v1/predictions/run`
-- `GET /api/v1/predictions/{skill_id}`
-- `GET /api/v1/reports/emerging`
-- `GET /api/v1/reports/declining`
-- `GET /api/v1/reports/export?format=csv|json`
+### 4. Ejecutar Migraciones
+```bash
+alembic upgrade head
+```
+
+## 🛠️ Ejecución
+- **API**: `uvicorn src.adapters.inbound.api.main:create_app --factory --reload`
+- **Dashboard**: `streamlit run src/adapters/inbound/dashboard/app.py`
+
+## 🔐 Seguridad
+La API utiliza **OAuth2 con JWT**. 
+- Usuario por defecto: `admin`
+- Contraseña por defecto: `admin`
+- Endpoint de login: `/api/v1/auth/token`
+
+## 🧪 Pruebas
+```bash
+pytest
+```
+Para pruebas de carga de NLP:
+```bash
+python tests/performance_test.py
+```

@@ -5,7 +5,8 @@ from uuid import UUID
 
 import joblib
 import numpy as np
-from sklearn.ensemble import RandomForestRegressor
+from sklearn.ensemble import IsolationForest, RandomForestRegressor
+from sklearn.impute import SimpleImputer
 from sklearn.linear_model import Ridge
 from sklearn.metrics import mean_absolute_percentage_error, mean_squared_error, r2_score
 from sklearn.model_selection import TimeSeriesSplit
@@ -55,7 +56,20 @@ class SklearnModelAdapter(IMLModelStore):
 
     def train(self, skill_id: UUID, series: dict[str, int]) -> dict[str, float | str]:
         periods = sorted(series)
-        values = np.array([series[period] for period in periods], dtype=float)
+        values = np.array([series[period] for period in periods], dtype=float).reshape(-1, 1)
+
+        # 1. Manejo de valores nulos (Imputación)
+        imputer = SimpleImputer(strategy="mean")
+        values = imputer.fit_transform(values).flatten()
+
+        # 2. Detección y manejo de Outliers (Isolation Forest)
+        if len(values) >= 10:
+            iso = IsolationForest(contamination=0.1, random_state=42)
+            y_outliers = iso.fit_predict(values.reshape(-1, 1))
+            # Reemplazar outliers con la media de los valores normales
+            mean_normal = values[y_outliers == 1].mean() if any(y_outliers == 1) else values.mean()
+            values[y_outliers == -1] = mean_normal
+
         if len(values) < 5:
             metadata = {"rmse": 0.0, "mape": 0.0, "r2": 1.0, "model_name": "sklearn-ridge"}
             self.save_metadata(skill_id, {**metadata, "history": series})
@@ -69,7 +83,11 @@ class SklearnModelAdapter(IMLModelStore):
         best_name = "ridge_low"
         best_mape = float("inf")
         best_scores = (0.0, 0.0, 0.0)
-        splits = min(5, max(2, len(x) - 1))
+        if len(x) < 3:
+            metadata = {"rmse": 0.0, "mape": 0.0, "r2": 1.0, "model_name": "sklearn-ridge"}
+            self.save_metadata(skill_id, {**metadata, "history": series})
+            return metadata
+        splits = min(5, len(x) - 1)
         tscv = TimeSeriesSplit(n_splits=splits)
         for name, model in models.items():
             preds: list[float] = []
